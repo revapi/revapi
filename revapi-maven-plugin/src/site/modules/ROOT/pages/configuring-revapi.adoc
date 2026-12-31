@@ -7,15 +7,34 @@ the individual extensions in either XML or JSON.
 
 == Failing level
 
-By default, `mvn revapi:check` fails if at least one potentially breaking change is found. To fail only for breaking changes, one has to set up `failSeverity` as follows.
+The `failCriticality` parameter sets the minimum criticality at which `mvn revapi:check` fails the build.
+Use a criticality name from the xref:revapi::configuration.adoc#_criticality[pipeline configuration].
+The default criticalities, in increasing order, are `allowed`, `documented`, `highlight` and `error`.
 
-```
+If you omit `failCriticality`, the plugin maps the deprecated `failSeverity` setting (default `potentiallyBreaking`)
+to a criticality. By default, both `potentiallyBreaking` and `breaking` map to `error`, so setting `failSeverity`
+to `breaking` alone leaves the threshold unchanged.
+
+For differences without an explicit criticality, Revapi maps the highest severity to a criticality.
+To fail on breaking changes but allow potentially breaking changes, map the latter to `highlight` and set
+the threshold to `error`. The mapping must cover all four severities.
+
+```xml
 <plugin>
   <groupId>org.revapi</groupId>
   <artifactId>revapi-maven-plugin</artifactId>
   <configuration>
-    <failSeverity>breaking</failSeverity>
-    ...
+    <failCriticality>error</failCriticality>
+    <pipelineConfiguration>
+      <severityMapping>
+        <equivalent>allowed</equivalent>
+        <nonBreaking>documented</nonBreaking>
+        <potentiallyBreaking>highlight</potentiallyBreaking>
+        <breaking>error</breaking>
+      </severityMapping>
+    </pipelineConfiguration>
+  </configuration>
+</plugin>
 ```
 
 == Specifying The Analysis Configuration Using XML
